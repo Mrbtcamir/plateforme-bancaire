@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CorpBank Global — Plateforme Internationale</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="bg-overlay"></div>
+
+<!-- MARKET TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-label">🌍 LIVE</div>
+  <div style="flex:1;overflow:hidden;position:relative">
+    <div class="ticker-scroll" id="ticker-scroll"></div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  <div class="login-box">
+    <div class="login-emblem">
+      <div class="login-emblem-ring r1"></div>
+      <div class="login-emblem-ring r2"></div>
+      <div class="login-emblem-ring r3"></div>
+      <div class="login-emblem-inner">🏛️</div>
+    </div>
+    <div class="login-logo">CorpBank</div>
+    <div class="login-sub">Banque d'Affaires Internationale</div>
+    <div class="login-tagline">Excellence · Confiance · Innovation Mondiale</div>
+    <div class="login-flags">🇫🇷 🇩🇪 🇬🇧 🇺🇸 🇯🇵 🇸🇬 🇦🇪</div>
+    <div class="login-divider"></div>
+    <div class="login-title">Connexion à votre espace</div>
+    <div class="login-error" id="login-error">Identifiants incorrects. Veuillez réessayer.</div>
+    <div class="form-group">
+      <label class="form-label">Adresse email</label>
+      <input class="form-input" id="login-email" type="email" placeholder="vous@corpbank.fr" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mot de passe</label>
+      <input class="form-input" id="login-pwd" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      <span class="pwd-toggle" onclick="togglePwd('login-pwd',this)">👁</span>
+    </div>
+    <button class="btn-login" onclick="doLogin()">Accéder à la plateforme →</button>
+    <div class="login-security">
+      <span>🔒 SSL 256-bit</span>
+      <span>🛡️ 2FA Activé</span>
+      <span>✅ ISO 27001</span>
+    </div>
+    <div class="login-hint">
+
+<strong>Admin :</strong> admin@corpbank.fr · Admin2026!<br>
+
+<strong>Manager :</strong> sophie.laurent@corpbank.fr · Manager123<br>
+
+<strong>Viewer :</strong> thomas.bernard@corpbank.fr · Viewer123<br>
+
+<strong>Manager :</strong> audrey.martin@corpbank.fr · Manager123
+
+</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<div class="toast" id="toast" style="display:none"><span id="ti"></span>&nbsp;<span id="tm"></span></div>
+
+<!-- MODAL VIREMENT -->
+<div class="modal-overlay" id="m-vir">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('m-vir')">✕</button>
+    <div class="modal-title">↗ Nouveau virement international</div>
+    <div class="form-group"><label class="form-label">Compte source</label><select class="form-input" id="vir-from"><option value="principal">Compte Principal EUR</option><option value="usd">Compte USD</option><option value="epargne">Épargne</option></select></div>
+    <div class="form-group"><label class="form-label">Bénéficiaire</label><input class="form-input" id="vir-to" placeholder="Nom complet ou raison sociale"></div>
+    <div class="form-group"><label class="form-label">IBAN / SWIFT</label><input class="form-input" id="vir-iban" placeholder="FR76 XXXX… ou BOFAFRPPXXX"></div>
+    <div class="form-group"><label class="form-label">Montant (€)</label><input class="form-input" id="vir-amt" type="number" placeholder="0,00" min="1"></div>
+    <div class="form-group"><label class="form-label">Motif / Référence</label><input class="form-input" id="vir-motif" placeholder="Facture, contrat, référence…"></div>
+    <div class="btn-row"><button class="btn-primary" onclick="submitVir()">Valider le virement</button><button class="btn-secondary" onclick="closeModal('m-vir')">Annuler</button></div>
+  </div>
+</div>
+
+<!-- MODAL ADD USER -->
+<div class="modal-overlay" id="m-adduser">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('m-adduser')">✕</button>
+    <div class="modal-title">👤 Créer un compte utilisateur</div>
+    <div class="form-group"><label class="form-label">Prénom Nom</label><input class="form-input" id="nu-name" placeholder="Jean Dupont"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="nu-email" type="email" placeholder="jean@corpbank.fr"></div>
+    <div class="form-group"><label class="form-label">Mot de passe</label><div style="position:relative"><input class="form-input" id="nu-pwd" type="password" placeholder="Min. 6 caractères"><span class="pwd-toggle" onclick="togglePwd('nu-pwd',this)" style="top:50%;transform:translateY(-50%)">👁</span></div></div>
+    <div class="form-group"><label class="form-label">Rôle</label><select class="form-input" id="nu-role"><option value="Admin">Admin — Accès total</option><option value="Manager">Manager — Opérationnel</option><option value="Viewer">Viewer — Lecture seule</option></select></div>
+    <div class="form-group"><label class="form-label">Fonction</label><input class="form-input" id="nu-fn" placeholder="ex: Directeur Financier"></div>
+    <div class="btn-row"><button class="btn-primary" onclick="createUser()">Créer le compte</button><button class="btn-secondary" onclick="closeModal('m-adduser')">Annuler</button></div>
+  </div>
+</div>
+
+<!-- MODAL EDIT USER -->
+<div class="modal-overlay" id="m-edituser">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('m-edituser')">✕</button>
+    <div class="modal-title">✏️ Modifier l'utilisateur</div>
+    <input type="hidden" id="eu-id">
+    <div class="form-group"><label class="form-label">Nom</label><input class="form-input" id="eu-name"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="eu-email" type="email"></div>
+    <div class="form-group"><label class="form-label">Nouveau mot de passe (vide = inchangé)</label><div style="position:relative"><input class="form-input" id="eu-pwd" type="password" placeholder="Nouveau mot de passe…"><span class="pwd-toggle" onclick="togglePwd('eu-pwd',this)" style="top:50%;transform:translateY(-50%)">👁</span></div></div>
+    <div class="form-group"><label class="form-label">Rôle</label><select class="form-input" id="eu-role"><option value="Admin">Admin</option><option value="Manager">Manager</option><option value="Viewer">Viewer</option></select></div>
+    <div class="form-group"><label class="form-label">Fonction</label><input class="form-input" id="eu-fn"></div>
+    <div class="form-group"><label class="form-label">Statut</label><select class="form-input" id="eu-status"><option value="active">Actif</option><option value="suspended">Suspendu</option></select></div>
+    <div class="btn-row"><button class="btn-primary" onclick="saveUser()">Enregistrer</button><button class="btn-secondary" onclick="closeModal('m-edituser')">Annuler</button></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-glow"></div>
+  <div class="logo-area">
+    <div class="logo">
+      <div class="logo-icon">🏛️</div>
+      <div class="logo-text-wrap">
+        <span>CorpBank</span>
+        <div class="logo-sub">Banque d'Affaires</div>
+        <div class="logo-world-badge">🌍 Réseau mondial</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Principal</div>
+    <div class="nav-item active" data-page="dashboard"><span class="nav-icon">⬛</span>Tableau de bord</div>
+    <div class="nav-item" data-page="virements" data-roles="Admin,Manager"><span class="nav-icon">↔</span>Virements</div>
+    <div class="nav-item" data-page="comptes"><span class="nav-icon">💳</span>Comptes</div>
+    <div class="nav-item" data-page="analytique" data-roles="Admin,Manager"><span class="nav-icon">📊</span>Analytique</div>
+    <div class="nav-label">Marchés</div>
+    <div class="nav-item" data-page="marches"><span class="nav-icon">📈</span>Marchés Mondiaux</div>
+    <div class="nav-item" data-page="fx" data-roles="Admin,Manager"><span class="nav-icon">🔄</span>FX & Devises</div>
+    <div class="nav-label">Gestion</div>
+    <div class="nav-item" data-page="rapports" data-roles="Admin,Manager"><span class="nav-icon">📋</span>Rapports</div>
+    <div class="nav-item" data-page="conformite" data-roles="Admin,Manager"><span class="nav-icon">🛡️</span>Conformité</div>
+    <div class="nav-label">Administration</div>
+    <div class="nav-item" data-page="utilisateurs" data-roles="Admin"><span class="nav-icon">👥</span>Utilisateurs<span class="nav-badge" id="badge-users">—</span></div>
+    <div class="nav-item" data-page="parametres" data-roles="Admin"><span class="nav-icon">⚙️</span>Paramètres</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="s-avatar" id="s-av"><div class="s-online"></div></div>
+    <div class="s-user-info"><div class="name" id="s-name">—</div><div class="role" id="s-role">—</div></div>
+    <div class="logout-btn" onclick="logout()" title="Déconnexion">🚪</div>
+  </div>
+</nav>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="page-title" id="topbar-title">Tableau de bord</div>
+      <span class="db-badge"><span class="db-dot"></span>DB Live</span>
+    </div>
+    <div class="topbar-right">
+      <div class="time-badge" id="time-badge">--:--:--</div>
+      <div class="search-wrap">
+        <div class="search-bar">🔍&nbsp;<input type="text" id="s-input" placeholder="Rechercher…" oninput="doSearch(this.value)" onblur="setTimeout(()=>document.getElementById('s-results').style.display='none',200)"></div>
+        <div class="search-results" id="s-results"></div>
+      </div>
+      <div class="topbar-btn" id="btn-notif" onclick="doToast('🔔','3 nouvelles notifications')">🔔<span class="notif-dot"></span></div>
+      <div class="topbar-btn" id="btn-params" onclick="navigate('parametres')" style="display:none" title="Paramètres">⚙️</div>
+      <div class="topbar-btn" id="btn-chat" onclick="toggleChat()" style="display:none" title="Assistant IA" style="background:var(--gold-dim)">🤖</div>
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="kpi-strip" id="dash-kpi"></div>
+    <!-- Market Panel -->
+    <div class="market-panel">
+      <div class="card-header" style="margin-bottom:14px"><div class="card-title">📈 Marchés en temps réel</div><div class="card-action" onclick="navigate('marches')">Voir tout →</div></div>
+      <div class="market-grid" id="dash-markets"></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Flux de trésorerie — 2026</div><div class="card-action" onclick="doToast('📊','Export CSV…')">Exporter →</div></div>
+        <div class="chart-wrap" id="dash-chart"></div>
+        <div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Entrées</div><div class="legend-item"><div class="legend-dot" style="background:rgba(201,168,76,.25)"></div>Sorties</div></div>
+      </div>
+      <div>
+        <div class="card" style="padding:18px;margin-bottom:16px">
+          <div class="card-header"><div class="card-title">Comptes</div><div class="card-action" onclick="navigate('comptes')">Voir →</div></div>
+          <div id="dash-accounts"></div>
+        </div>
+        <div class="card" style="padding:18px">
+          <div class="card-header"><div class="card-title">Actions rapides</div></div>
+          <div class="actions-grid" id="dash-actions"></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Dernières transactions</div><div class="card-action" onclick="navigate('virements')">Voir tout →</div></div>
+        <div class="txn-list" id="dash-txn"></div>
+      </div>
+      <div>
+        <div class="card" style="padding:18px;margin-bottom:16px">
+          <div class="card-header"><div class="card-title">🌍 Présence mondiale</div></div>
+          <div id="world-map-wrap" style="position:relative;height:180px;overflow:hidden;border-radius:10px;background:linear-gradient(135deg,rgba(6,14,30,.9),rgba(13,27,53,.7))">
+            <svg id="world-svg" viewBox="0 0 1000 500" style="width:100%;height:100%;opacity:.35" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Simplified world map paths -->
+              <g stroke="rgba(201,168,76,0.4)" stroke-width="0.8" fill="rgba(22,40,72,0.6)">
+                <path d="M180,120 L220,110 L260,115 L280,130 L270,160 L240,175 L200,165 L175,145 Z"/>
+                <path d="M290,130 L360,125 L390,140 L385,165 L350,180 L310,170 L290,150 Z"/>
+                <path d="M400,60 L500,55 L560,70 L570,100 L530,130 L470,140 L420,125 L395,100 Z"/>
+                <path d="M150,200 L230,195 L250,220 L240,260 L190,280 L150,260 L140,230 Z"/>
+                <path d="M310,185 L420,180 L440,210 L420,250 L370,270 L320,255 L300,225 Z"/>
+                <path d="M440,140 L550,135 L580,160 L570,195 L530,215 L470,210 L440,185 Z"/>
+                <path d="M560,90 L680,85 L720,105 L710,145 L670,160 L610,155 L565,130 Z"/>
+                <path d="M680,140 L780,135 L820,160 L810,200 L770,215 L710,205 L685,175 Z"/>
+                <path d="M700,210 L800,205 L840,230 L830,275 L780,290 L720,280 L695,255 Z"/>
+                <path d="M200,290 L310,285 L340,310 L330,355 L280,370 L215,360 L195,325 Z"/>
+                <path d="M420,280 L510,275 L540,300 L530,345 L480,360 L425,345 L410,315 Z"/>
+                <path d="M550,220 L640,215 L670,245 L655,295 L600,310 L545,295 L530,260 Z"/>
+                <path d="M650,270 L740,265 L770,295 L755,345 L700,360 L645,345 L630,310 Z"/>
+                <path d="M820,120 L900,115 L930,140 L920,175 L880,190 L825,175 L810,150 Z"/>
+                <path d="M250,360 L340,355 L360,385 L340,420 L285,430 L245,415 Z"/>
+                <path d="M430,355 L510,350 L530,378 L510,410 L455,420 L425,400 Z"/>
+              </g>
+            </svg>
+            <div id="map-dots"></div>
+          </div>
+          <div class="map-stats">
+            <div class="map-stat"><div class="map-stat-val">47</div><div class="map-stat-label">Pays actifs</div></div>
+            <div class="map-stat"><div class="map-stat-val">12</div><div class="map-stat-label">Bureaux</div></div>
+            <div class="map-stat"><div class="map-stat-val">€8.2B</div><div class="map-stat-label">AuM global</div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:18px">
+          <div class="card-header"><div class="card-title">⚠️ Alertes</div></div>
+          <div id="dash-alerts"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIREMENTS -->
+  <div class="page" id="page-virements">
+    <div class="grid-2b">
+      <div class="card">
+        <div class="card-header"><div class="card-title">↗ Nouveau virement</div></div>
+        <div class="form-group"><label class="form-label">Compte source</label><select class="form-input" id="vf-from"><option value="principal">Compte Principal EUR</option><option value="usd">Compte USD</option><option value="epargne">Épargne</option></select></div>
+        <div class="form-group"><label class="form-label">Bénéficiaire</label><input class="form-input" id="vf-to" placeholder="Nom du bénéficiaire"></div>
+        <div class="form-group"><label class="form-label">IBAN / SWIFT</label><input class="form-input" id="vf-iban" placeholder="FR76 XXXX…"></div>
+        <div class="form-group"><label class="form-label">Montant (€)</label><input class="form-input" id="vf-amt" type="number" placeholder="0,00" min="1"></div>
+        <div class="form-group"><label class="form-label">Motif</label><input class="form-input" id="vf-motif" placeholder="Référence…"></div>
+        <div class="btn-row"><button class="btn-primary" onclick="submitVirPage()">Soumettre</button><button class="btn-secondary" onclick="clearVir()">Effacer</button></div>
+      </div>
+      <div class="card"><div class="card-header"><div class="card-title">Toutes les transactions</div></div><div class="txn-list" id="vir-list"></div></div>
+    </div>
+  </div>
+
+  <!-- COMPTES -->
+  <div class="page" id="page-comptes">
+    <div class="grid-3" id="comptes-cards"></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Historique des mouvements</div><div class="card-action" onclick="doToast('📊','Export…')">Exporter →</div></div>
+      <table><thead><tr><th>Date</th><th>Libellé</th><th>Compte</th><th>Montant</th><th>Statut</th></tr></thead><tbody id="comptes-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ANALYTIQUE -->
+  <div class="page" id="page-analytique">
+    <div class="kpi-strip" id="anal-kpi"></div>
+    <div class="grid-2b">
+      <div class="card"><div class="card-header"><div class="card-title">Dépenses par catégorie</div></div><div id="anal-dep"></div></div>
+      <div class="card"><div class="card-header"><div class="card-title">Flux résumé</div></div><div id="anal-flux"></div></div>
+    </div>
+    <div class="card"><div class="card-header"><div class="card-title">Tableau analytique</div></div>
+      <table><thead><tr><th>Date</th><th>Libellé</th><th>Type</th><th>Montant</th><th>Motif</th></tr></thead><tbody id="anal-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- MARCHÉS -->
+  <div class="page" id="page-marches">
+    <div class="kpi-strip" id="marches-kpi"></div>
+    <div class="grid-2b">
+      <div class="card">
+        <div class="card-header"><div class="card-title">📈 Indices boursiers</div></div>
+        <div id="indices-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">🛢️ Matières premières</div></div>
+        <div id="matieres-list"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 Performance portefeuille vs marchés</div></div>
+      <div class="chart-wrap" id="marches-chart" style="height:140px"></div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>CorpBank</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>CAC 40</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>S&P 500</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FX -->
+  <div class="page" id="page-fx">
+    <div class="fx-grid" id="fx-rates-grid"></div>
+    <div class="grid-2b">
+      <div class="card">
+        <div class="card-header"><div class="card-title">💱 Conversion</div></div>
+        <div class="form-group"><label class="form-label">Paire de devises</label><select class="form-input" id="fx-pair" onchange="calcFx()"><option value="1.0918,USD">EUR → USD</option><option value="0.8542,GBP">EUR → GBP</option><option value="0.9371,CHF">EUR → CHF</option><option value="157.2,JPY">EUR → JPY</option><option value="0.9023,AUD">EUR → AUD</option><option value="1.4820,CAD">EUR → CAD</option></select></div>
+        <div class="form-group"><label class="form-label">Montant (€)</label><input class="form-input" id="fx-amt" type="number" placeholder="0,00" oninput="calcFx()"></div>
+        <div style="background:rgba(22,40,72,.6);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;margin-bottom:16px">
+          <div style="font-size:11px;color:var(--text-secondary);margin-bottom:4px">Vous recevrez</div>
+          <div id="fx-res" style="font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--gold-light)">0,00</div>
+          <div id="fx-det" style="font-size:11px;color:var(--text-secondary);margin-top:4px">Sélectionnez une paire</div>
+        </div>
+        <button class="btn-primary" style="width:100%" onclick="doToast('🔄','Ordre de change soumis avec succès')">Exécuter la conversion</button>
+      </div>
+      <div class="card"><div class="card-header"><div class="card-title">Historique FX</div></div><div class="txn-list" id="fx-hist"></div></div>
+    </div>
+  </div>
+
+  <!-- RAPPORTS -->
+  <div class="page" id="page-rapports">
+    <div class="grid-2b">
+      <div class="card">
+        <div class="card-header"><div class="card-title">📂 Rapports disponibles</div></div>
+        <div class="txn-list" id="reports-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">⚡ Générer un rapport</div></div>
+        <div class="form-group"><label class="form-label">Type de rapport</label><select class="form-input"><option>Trésorerie & Cash Flow</option><option>Bilan consolidé</option><option>Rapport FX</option><option>Conformité KYC/AML</option><option>Risque opérationnel</option></select></div>
+        <div class="form-group"><label class="form-label">Période</label><select class="form-input"><option>T1 2026</option><option>T4 2025</option><option>Annuel 2025</option><option>YTD 2026</option></select></div>
+        <div class="form-group"><label class="form-label">Format</label><select class="form-input"><option>PDF Exécutif</option><option>Excel Détaillé</option><option>CSV Brut</option></select></div>
+        <button class="btn-primary" style="width:100%" onclick="doToast('📋','Rapport en cours de génération…')">Générer le rapport</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFORMITÉ -->
+  <div class="page" id="page-conformite">
+    <div class="kpi-strip" id="conf-kpi"></div>
+    <div class="grid-2b">
+      <div class="card">
+        <div class="card-header"><div class="card-title">🛡️ Statuts de conformité</div></div>
+        <div id="conf-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔒 Sécurité & Audit</div></div>
+        <div id="audit-list"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📋 Journal d'audit récent</div></div>
+      <table><thead><tr><th>Date/Heure</th><th>Utilisateur</th><th>Action</th><th>Résultat</th><th>IP</th></tr></thead><tbody id="audit-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- UTILISATEURS -->
+  <div class="page" id="page-utilisateurs">
+    <div id="users-admin">
+      <div class="kpi-strip" id="user-kpis"></div>
+      <div class="card">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:8px"><div class="card-title">Comptes utilisateurs</div><span class="tag">Base de données</span></div>
+          <button class="btn-primary" onclick="openModal('m-adduser')" style="padding:9px 18px;font-size:13px">+ Créer</button>
+        </div>
+        <div id="users-list"></div>
+      </div>
+      <div class="grid-2b">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Matrice des permissions</div></div>
+          <table><thead><tr><th>Permission</th><th>Admin</th><th>Manager</th><th>Viewer</th></tr></thead>
+          <tbody>
+            <tr><td>Tableau de bord</td><td>✅</td><td>✅</td><td>✅</td></tr>
+            <tr><td>Consulter comptes</td><td>✅</td><td>✅</td><td>✅</td></tr>
+            <tr><td>Virements</td><td>✅</td><td>✅</td><td>❌</td></tr>
+            <tr><td>Analytique</td><td>✅</td><td>✅</td><td>❌</td></tr>
+            <tr><td>FX & Marchés</td><td>✅</td><td>✅</td><td>❌</td></tr>
+            <tr><td>Conformité</td><td>✅</td><td>✅</td><td>❌</td></tr>
+            <tr><td>Gestion utilisateurs</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td>Paramètres</td><td>✅</td><td>❌</td><td>❌</td></tr>
+          </tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Journal des connexions</div></div>
+          <div id="login-log"></div>
+        </div>
+      </div>
+    </div>
+    <div id="users-denied" style="display:none"><div class="access-denied"><div class="icon">🔒</div><h2>Accès refusé</h2><p>Seuls les administrateurs peuvent gérer les utilisateurs.</p></div></div>
+  </div>
+
+  <!-- PARAMETRES -->
+  <div class="page" id="page-parametres">
+    <div id="params-admin">
+      <div class="grid-2b">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🏢 Profil entreprise</div></div>
+          <div class="form-group"><label class="form-label">Raison sociale</label><input class="form-input" value="CorpBank SA"></div>
+          <div class="form-group"><label class="form-label">SIREN</label><input class="form-input" value="813 415 032"></div>
+          <div class="form-group"><label class="form-label">Siège social</label><input class="form-input" value="14 Rue de la Paix, 75002 Paris, France"></div>
+          <div class="form-group"><label class="form-label">Agrément bancaire</label><input class="form-input" value="ACPR FR-2024-0832" readonly style="opacity:.7"></div>
+          <button class="btn-primary" onclick="doToast('✅','Paramètres sauvegardés')" style="width:100%">Enregistrer</button>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+            <button class="btn-danger" onclick="resetDB()" style="width:100%;padding:11px">🗑️ Réinitialiser la base de données</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><div class="card-title">🔐 Sécurité</div></div>
+            <div class="stat-row"><span class="stat-label">Authentification 2FA</span><span class="badge badge-green">Activée</span></div>
+            <div class="stat-row"><span class="stat-label">Chiffrement</span><span class="badge badge-green">AES-256</span></div>
+            <div class="stat-row"><span class="stat-label">Session expire</span><span class="stat-val">30 min</span></div>
+            <div class="stat-row"><span class="stat-label">Certification</span><span class="badge badge-blue">ISO 27001</span></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">📦 Export</div></div>
+            <button class="btn-primary" onclick="exportJSON()" style="width:100%;margin-bottom:8px">⬇️ Export JSON complet</button>
+            <button class="btn-secondary" onclick="exportCSV('transactions')" style="width:100%;margin-bottom:8px">📊 Transactions CSV</button>
+            <button class="btn-secondary" onclick="exportCSV('users')" style="width:100%;margin-bottom:8px">👥 Utilisateurs CSV</button>
+            <button class="btn-secondary" onclick="exportCSV('accounts')" style="width:100%">💳 Comptes CSV</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="params-denied" style="display:none"><div class="access-denied"><div class="icon">🔒</div><h2>Accès refusé</h2></div></div>
+  </div>
+</main>
+
+<!-- CHATBOT -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">
+  🤖
+  <span class="chat-fab-notif" id="chat-notif-dot">1</span>
+</button>
+<div class="chat-win" id="chat-win">
+  <div class="chat-header">
+    <div class="chat-av">🤖</div>
+    <div class="chat-hinfo">
+      <div class="chat-hname">CorpBot <span class="ai-tag">✨ IA</span></div>
+      <div class="chat-hstatus"><span class="chat-hstatus-dot"></span>Assistant bancaire intelligent</div>
+    </div>
+    <button class="chat-hbtn" onclick="clearChat()" title="Effacer">🗑</button>
+    <button class="chat-hbtn" onclick="toggleChat()" title="Fermer" style="margin-left:4px">✕</button>
+  </div>
+  <div class="chat-msgs" id="chat-msgs"></div>
+  <div class="chat-suggestions" id="chat-suggs">
+    <span class="sugg" onclick="quickAsk('Mon solde')">💰 Solde</span>
+    <span class="sugg" onclick="quickAsk('Transactions récentes')">📊 Transactions</span>
+    <span class="sugg" onclick="quickAsk('Taux de change')">🔄 FX</span>
+    <span class="sugg" onclick="quickAsk('Alertes actives')">⚠️ Alertes</span>
+    <span class="sugg" onclick="quickAsk('Marchés mondiaux')">📈 Marchés</span>
+    <span class="sugg" onclick="quickAsk('Aide')">❓ Aide</span>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chat-input" placeholder="Posez votre question…" onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="chat-send" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+
+<script src="app.js"></script>
+</body>
+</html>
